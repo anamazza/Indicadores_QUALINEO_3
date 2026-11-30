@@ -1,0 +1,59 @@
+# Copia para este repositório a pasta do painel deste grupo, que é gerada no repositório de origem.
+# Roda uma vez por dia e também sob comando (Actions > Atualizar painel > Run workflow).
+# Os arquivos daqui não devem ser editados à mão: a próxima cópia desfaz a edição.
+name: Atualizar painel
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 9 * * *"      # todo dia, 6h40 de Brasília
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Este repositório
+        uses: actions/checkout@v4
+
+      - name: Pasta de origem
+        uses: actions/checkout@v4
+        with:
+          repository: anamazza/Indicadores_Brasil
+          path: _origem
+          sparse-checkout: |
+            qualineo-3
+
+      - name: Copiar
+        run: |
+          set -e
+          test -s _origem/qualineo-3/index.html
+          test -s _origem/qualineo-3/replica.json
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name _origem ! -name .nojekyll ! -name README.md -exec rm -rf {} +
+          cp -r _origem/qualineo-3/. .
+          rm -rf _origem
+
+      - name: Conferir
+        run: |
+          set -e
+          for f in index.html nascimentos/index.html internacao/index.html mortalidade/index.html habilitacoes/index.html; do test -s "$f"; done
+          if grep -rlF "Indicadores_Brasil" --include=*.html . ; then echo "Página com endereço de outro painel"; exit 1; fi
+          if grep -lF 'href="../"' index.html ; then echo "Página principal com link para fora"; exit 1; fi
+
+      - name: Publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+          else
+            git commit -m "Atualiza o painel"
+            git push
+          fi
