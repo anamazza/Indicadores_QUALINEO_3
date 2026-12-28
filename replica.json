@@ -2,13 +2,13 @@
  "grupo": "qualineo",
  "nome": "QUALINEO 3",
  "geradoEm": "2026-12-28",
- "unidades": 92,
+ "unidades": 93,
  "origem": {
   "index.html": "df79da137824dde827c14be550d56bc8b7cf5d1c",
-  "nascimentos/index.html": "fcbd06ef13f61d20ff476cbad8d331a2599fb79c",
-  "internacao/index.html": "3ed35d6ce27e13c0accd5d4e73bd4dac4c2600cf",
-  "mortalidade/index.html": "435c79cc4cd51fcbe1e37f1c06194cf06c0a64bf",
-  "habilitacoes/index.html": "a24e69b451670aaf835fd837b0679e8d68b8bc32",
+  "nascimentos/index.html": "46cb021987eb7440203f1510f57cb12b246f70b1",
+  "internacao/index.html": "afff9614ffbd18838683902c891766dd54df064c",
+  "mortalidade/index.html": "de97f219d0edc4e50663e0f51610cc80061d8665",
+  "habilitacoes/index.html": "12e1ee2284c2488ec2b6229f74570b63943d33af",
   "habilitacoes/universo_cnes.json": "f433a90751b9e18c3e2fde50138f893384c12ec8",
   "gerar_paineis_por_grupo.py": "e0a06088be6ddf71562d4ffc0a22bb0b3d9e2448"
  }
