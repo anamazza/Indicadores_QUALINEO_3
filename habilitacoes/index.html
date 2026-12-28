@@ -796,7 +796,9 @@ const temFamilia = (mt, f) => f.codigos.some(co => mt._habs.has(co));
 const corDe = mt => mt._grupoCor ? COR_GRUPO[mt._grupoCor] : COR_DEMAIS;
 const bolinha = g => `<i class="bolinha bola-${g}" title="${esc(GRUPOS[g])}"></i>`;
 const bolinhas = mt => mt.grupos.map(bolinha).join("");
-const gruposTxt = mt => mt.grupos.length ? mt.grupos.map(g => GRUPO_CURTO[g]).join(" + ") : "não apoiada";
+/* 28/12/2026 (coordenação): as Estratégicas dividem-se em matriciais e apoiadas (campo "estr" da unidade) */
+const sufEstr = (mt, g) => g === "apoiada" && mt.estr ? " (" + mt.estr + ")" : "";
+const gruposTxt = mt => mt.grupos.length ? mt.grupos.map(g => GRUPO_CURTO[g] + sufEstr(mt, g)).join(" + ") : "não apoiada";
 const nomeRS = mt => (mt.geo && NOME_TERR.rs[mt.geo.rs]) || mt.regiaoSaude || null;
 const nomeMacro = mt => (mt.geo && NOME_TERR.macro[mt.geo.macro]) || mt.macro || null;
 const leitosTxt = mt => `${fmtInt(mt._lo)} obstétricos · ${fmtInt(mt._ln)} neonatais`;
@@ -811,11 +813,14 @@ const ESCOPOS = GRUPO_UNICO ? [
   {id: "todas", rot: "Todas as unidades", longo: "todas as unidades com leitos obstétricos ou neonatais SUS"},
   {id: "acomp", rot: "Apoiadas", longo: "unidades apoiadas (os três grupos)"},
   {id: "apoiada", rot: "Estratégicas", longo: GRUPOS.apoiada},
+  {id: "matricial", rot: "Estratégicas matriciais", longo: "Estratégicas matriciais"},
+  {id: "estrApoiada", rot: "Estratégicas apoiadas", longo: "Estratégicas apoiadas"},
   {id: "ebserh", rot: "HU Brasil", longo: GRUPOS.ebserh},
   {id: "qualineo", rot: "QUALINEO 3", longo: GRUPOS.qualineo},
 ];
 const ESCOPO_POR = Object.fromEntries(ESCOPOS.map(e => [e.id, e]));
-const doEscopo = (lista, e) => !e || e === "todas" ? lista : e === "acomp" ? lista.filter(m => m.acomp) : lista.filter(m => m.grupos.includes(e));
+const doEscopo = (lista, e) => !e || e === "todas" ? lista : e === "acomp" ? lista.filter(m => m.acomp)
+  : e === "matricial" ? lista.filter(m => m.estr === "matricial") : e === "estrApoiada" ? lista.filter(m => m.estr === "apoiada") : lista.filter(m => m.grupos.includes(e));
 const rotEscopo = e => ESCOPO_POR[e || "todas"].longo;
 const botoesEscopo = ativo => ESCOPOS.map(e => `<button data-grupo="${e.id}" class="${e.id === ativo ? "ativo" : ""}">${ORDEM_GRUPO.includes(e.id) ? `<i class="bolinha bola-${e.id}"></i>` : ""}${esc(e.rot)}</button>`).join("");
 const opcoesEscopo = () => ESCOPOS.map(e => `<option value="${e.id}">${esc(e.longo.charAt(0).toUpperCase() + e.longo.slice(1))}</option>`).join("");
@@ -1166,7 +1171,7 @@ function renderCartoes(sel){
     if(!n) tags.push(`<span class="tag nenhuma">nenhuma habilitação registrada no CNES</span>`);
     return `<article class="unidade ${mt.oficial === false ? "anexo" : ""} ${mt.acomp ? "" : "demais"}">
       <div class="u-topo"><div><h3>${esc(mt.nome)}</h3><div class="u-local">${esc(mt.municipio || "")}${mt.municipio ? " · " : ""}${esc(UF_NOME[mt.uf] || mt.uf)}</div></div><div class="u-cnes">CNES ${mt.cnes}</div></div>
-      <div class="u-grupos">${mt.grupos.map(g => `<span>${bolinha(g)}${esc(GRUPO_CURTO[g])}</span>`).join("")}${mt.acomp ? "" : `<span>${esc(titulo(mt.tipo || ""))}</span>`}${mt.oficial === false ? `<span class="chip chip-anexo" style="font-size:.68rem; padding:.1rem .5rem">anexo</span>` : ""}${mt.complexo ? `<span class="chip" style="font-size:.68rem; padding:.1rem .5rem" title="Códigos CNES do complexo: ${mt.complexo.join(" e ")}">complexo</span>` : ""}</div>
+      <div class="u-grupos">${mt.grupos.map(g => `<span>${bolinha(g)}${esc(GRUPO_CURTO[g] + sufEstr(mt, g))}</span>`).join("")}${mt.acomp ? "" : `<span>${esc(titulo(mt.tipo || ""))}</span>`}${mt.oficial === false ? `<span class="chip chip-anexo" style="font-size:.68rem; padding:.1rem .5rem">anexo</span>` : ""}${mt.complexo ? `<span class="chip" style="font-size:.68rem; padding:.1rem .5rem" title="Códigos CNES do complexo: ${mt.complexo.join(" e ")}">complexo</span>` : ""}</div>
       <div class="u-n"><b>${n}</b><span>${n === 1 ? "habilitação registrada" : "habilitações registradas"}${nPrazo ? `, ${nPrazo} com prazo` : ""}</span></div>
       <div class="u-leitos">Leitos SUS: ${leitosTxt(mt)}</div>
       <div class="u-tags">${tags.join("")}</div>
@@ -1523,7 +1528,7 @@ function abrirDossie(cnes){
         <p class="eyebrow" style="color:#C5E3CC">Ficha da unidade · CNES ${esc(mt.cnes)}</p>
         <h2 style="margin-top:.3rem; color:#FFF">${esc(mt.nome)}</h2>
         <div class="meta">
-          ${mt.grupos.map(g => `<span>${bolinha(g)}${esc(GRUPOS[g])}</span>`).join("")}
+          ${mt.grupos.map(g => `<span>${bolinha(g)}${esc(GRUPOS[g] + sufEstr(mt, g))}</span>`).join("")}
           ${mt.acomp ? "" : `<span>${GRUPO_UNICO ? "unidade fora do grupo" : "unidade fora dos três grupos"}</span>`}
           <span>${esc(mt.municipio || "")}${mt.municipio ? " · " : ""}${esc(UF_NOME[mt.uf] || mt.uf)}</span>
           ${mt.oficial === false ? `<span class="anexo">anexo · fora da lista oficial de 21/11/2026</span>` : ""}
