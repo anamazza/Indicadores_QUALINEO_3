@@ -439,6 +439,8 @@ footer a{color:var(--verde-lima)}
   body.imprime-comp table.comp .melhor, body.imprime-comp .chip{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 }
 
+/* 28/12/2026: com os dois subgrupos das Estratégicas, os botões de grupo do comparador quebram de linha em tela estreita */
+@media (max-width: 760px){ #segGrupoComp{display:flex; flex-wrap:wrap} #segGrupoComp button{flex:1 1 auto} }
 </style>
 
 <style>
